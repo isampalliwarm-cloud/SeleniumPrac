@@ -34,7 +34,7 @@ pipeline {
         stage('Deploy and run on VM') {
             when {
                 expression {
-                    return ['DEPLOY_HOST', 'DEPLOY_USER', 'DEPLOY_DIR'].any { env[it]?.trim() }
+                    return env.DEPLOY_HOST?.trim() || env.DEPLOY_USER?.trim() || env.DEPLOY_DIR?.trim()
                 }
             }
             steps {
