@@ -56,10 +56,10 @@ pipeline {
                     bat '''
                         @echo off
                         setlocal EnableDelayedExpansion
-                        set "BUNDLE=Selenium\target\distribution"
+                        set "BUNDLE=Selenium/target/distribution"
                         set "JAR_COUNT=0"
                         set "APP_JAR="
-                        for %%F in ("%BUNDLE%\*.jar") do (
+                        for %%F in ("%BUNDLE%/*.jar") do (
                             if exist "%%~fF" (
                                 set /a JAR_COUNT+=1
                                 set "APP_JAR=%%~nxF"
@@ -79,7 +79,7 @@ pipeline {
                         set "RELEASE_DIR=%DEPLOY_DIR%/%GIT_COMMIT%"
                         ssh -o BatchMode=yes -i "%SSH_KEY_FILE%" "!REMOTE!" "mkdir -p '!RELEASE_DIR!'"
                         if errorlevel 1 exit /b 1
-                        scp -o BatchMode=yes -i "%SSH_KEY_FILE%" -r "%BUNDLE%\." "!REMOTE!:!RELEASE_DIR!/"
+                        scp -o BatchMode=yes -i "%SSH_KEY_FILE%" -r "%BUNDLE%/." "!REMOTE!:!RELEASE_DIR!/"
                         if errorlevel 1 exit /b 1
                         ssh -o BatchMode=yes -i "%SSH_KEY_FILE%" "!REMOTE!" "cd '!RELEASE_DIR!' && java -cp '!APP_JAR!:lib/*' org.example.seleniuminterview.SeleniumInterviewExamples"
                     '''
