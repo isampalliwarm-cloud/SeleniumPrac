@@ -35,7 +35,7 @@ pipeline {
             steps {
                 script {
                     def requiredSettings = ['DEPLOY_HOST', 'DEPLOY_USER', 'DEPLOY_DIR']
-                    def missingSettings = requiredSettings.findAll { !env[it]?.trim() }
+                    def missingSettings = requiredSettings.findAll { !env.getProperty(it)?.trim() }
                     if (missingSettings) {
                         error("Missing Jenkins deployment settings: ${missingSettings.join(', ')}")
                     }
