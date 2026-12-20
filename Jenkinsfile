@@ -32,6 +32,11 @@ pipeline {
         }
 
         stage('Deploy and run on VM') {
+            when {
+                expression {
+                    return ['DEPLOY_HOST', 'DEPLOY_USER', 'DEPLOY_DIR'].any { env[it]?.trim() }
+                }
+            }
             steps {
                 script {
                     def requiredSettings = ['DEPLOY_HOST', 'DEPLOY_USER', 'DEPLOY_DIR']
