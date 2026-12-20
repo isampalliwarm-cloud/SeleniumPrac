@@ -1,5 +1,5 @@
 pipeline {
-    agent { label 'linux' }
+    agent { label 'windows' }
 
     tools {
         jdk 'Java11'
@@ -19,9 +19,9 @@ pipeline {
 
         stage('Build and verify') {
             steps {
-                sh 'java -version'
-                sh 'mvn -version'
-                sh 'mvn -B -f Selenium/pom.xml clean verify'
+                bat 'java -version'
+                bat 'mvn -version'
+                bat 'mvn -B -f Selenium/pom.xml clean verify'
             }
         }
 
@@ -48,29 +48,40 @@ pipeline {
                     if (!(env.DEPLOY_DIR ==~ /\/[A-Za-z0-9._\/-]+/) || env.DEPLOY_DIR.split('/').contains('..')) {
                         error('DEPLOY_DIR must be a safe absolute Linux path')
                     }
+                    if (!(env.GIT_COMMIT ==~ /[A-Fa-f0-9]+/)) {
+                        error('Unexpected Git commit identifier')
+                    }
                 }
-                sshagent(credentials: ['selenium-vm-ssh']) {
-                    sh '''
-                        set -eu
-                        BUNDLE='Selenium/target/distribution'
-                        set -- "$BUNDLE"/*.jar
-                        if [ "$#" -ne 1 ] || [ ! -f "$1" ]; then
-                            echo 'Expected exactly one application JAR in the runtime bundle' >&2
-                            exit 1
-                        fi
-                        APP_JAR=${1##*/}
-                        case "$APP_JAR" in
-                            *[!A-Za-z0-9._-]*) echo 'Unexpected application JAR filename' >&2; exit 1 ;;
-                        esac
-                        case "$GIT_COMMIT" in
-                            ''|*[!A-Fa-f0-9]*) echo 'Unexpected Git commit identifier' >&2; exit 1 ;;
-                        esac
+                withCredentials([sshUserPrivateKey(credentialsId: 'selenium-vm-ssh', keyFileVariable: 'SSH_KEY_FILE')]) {
+                    bat '''
+                        @echo off
+                        setlocal EnableDelayedExpansion
+                        set "BUNDLE=Selenium\target\distribution"
+                        set "JAR_COUNT=0"
+                        set "APP_JAR="
+                        for %%F in ("%BUNDLE%\*.jar") do (
+                            if exist "%%~fF" (
+                                set /a JAR_COUNT+=1
+                                set "APP_JAR=%%~nxF"
+                            )
+                        )
+                        if not "!JAR_COUNT!"=="1" (
+                            echo Expected exactly one application JAR in the runtime bundle 1>&2
+                            exit /b 1
+                        )
+                        echo(!APP_JAR!| findstr /R /C:"^[A-Za-z0-9._-][A-Za-z0-9._-]*$" >nul
+                        if errorlevel 1 (
+                            echo Unexpected application JAR filename 1>&2
+                            exit /b 1
+                        )
 
-                        REMOTE="$DEPLOY_USER@$DEPLOY_HOST"
-                        RELEASE_DIR="$DEPLOY_DIR/$GIT_COMMIT"
-                        ssh -o BatchMode=yes "$REMOTE" "mkdir -p '$RELEASE_DIR'"
-                        scp -o BatchMode=yes -r "$BUNDLE/." "$REMOTE:$RELEASE_DIR/"
-                        ssh -o BatchMode=yes "$REMOTE" "cd '$RELEASE_DIR' && java -cp '$APP_JAR:lib/*' org.example.seleniuminterview.SeleniumInterviewExamples"
+                        set "REMOTE=%DEPLOY_USER%@%DEPLOY_HOST%"
+                        set "RELEASE_DIR=%DEPLOY_DIR%/%GIT_COMMIT%"
+                        ssh -o BatchMode=yes -i "%SSH_KEY_FILE%" "!REMOTE!" "mkdir -p '!RELEASE_DIR!'"
+                        if errorlevel 1 exit /b 1
+                        scp -o BatchMode=yes -i "%SSH_KEY_FILE%" -r "%BUNDLE%\." "!REMOTE!:!RELEASE_DIR!/"
+                        if errorlevel 1 exit /b 1
+                        ssh -o BatchMode=yes -i "%SSH_KEY_FILE%" "!REMOTE!" "cd '!RELEASE_DIR!' && java -cp '!APP_JAR!:lib/*' org.example.seleniuminterview.SeleniumInterviewExamples"
                     '''
                 }
             }
