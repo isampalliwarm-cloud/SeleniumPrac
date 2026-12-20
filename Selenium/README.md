@@ -20,7 +20,7 @@ The runnable form-submission example is in `src/main/java/org/example/Main.java`
 
 The separate package `org.example.seleniuminterview` contains a runnable catalog of 47 interview questions and answers in `SeleniumInterviewQuestions.java`. Run its `main` method to print the catalog; it does not start a browser. `SeleniumInterviewExamples.java` has reusable Selenium 4 examples for waits, dropdowns, alerts, frames, windows, Actions, screenshots, uploads, cookies, Shadow DOM, relative locators, headless Chrome, and Grid. `LoginPage.java` demonstrates the Page Object Model with explicit waits.
 
-In IntelliJ IDEA, run `org.example.seleniuminterview.SeleniumInterviewQuestions`. The methods in `SeleniumInterviewExamples` are examples to call from your own tests; browser-interacting methods require a configured WebDriver and an appropriate page.
+In IntelliJ IDEA, run `org.example.seleniuminterview.SeleniumInterviewExamples` to run the browser examples in one trigger against a local demo page. This starts headless Chrome and creates/deletes a temporary upload file automatically. To also run the remote Grid example, set `SELENIUM_GRID_URL` to a reachable Grid endpoint first. Run `org.example.seleniuminterview.SeleniumInterviewQuestions` separately to print the interview Q&A catalog.
 
 ## Interview questions
 
