@@ -1,0 +1,9 @@
+<component name="libraryTable">
+  <library name="selenium-server-4.55.0">
+    <CLASSES>
+      <root url="jar://$PROJECT_DIR$/Selenium/src/main/resources/jarFile/selenium-server-4.55.0.jar!/" />
+    </CLASSES>
+    <JAVADOC />
+    <SOURCES />
+  </library>
+</component>
