@@ -2,7 +2,7 @@ pipeline {
     agent { label 'linux' }
 
     tools {
-        jdk 'Java11'
+        jdk 'Java21'
         maven 'Maven3'
     }
 
