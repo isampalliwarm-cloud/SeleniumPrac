@@ -22,6 +22,26 @@ The separate package `org.example.seleniuminterview` contains a runnable catalog
 
 In IntelliJ IDEA, run `org.example.seleniuminterview.SeleniumInterviewExamples` to run the browser examples in one trigger against a local demo page. This starts headless Chrome and creates/deletes a temporary upload file automatically. To also run the remote Grid example, set `SELENIUM_GRID_URL` to a reachable Grid endpoint first. Run `org.example.seleniuminterview.SeleniumInterviewQuestions` separately to print the interview Q&A catalog.
 
+To build a deployable runtime bundle, run `mvn -B -f Selenium/pom.xml clean verify` from the repository root. Maven stages the application JAR and runtime dependencies under `Selenium/target/distribution`. On a Linux VM with Java 11, Chrome, and network access for Selenium Manager, run the local-demo examples from the bundle directory:
+
+```bash
+cd Selenium/target/distribution
+java -cp "Selenium-1.0-SNAPSHOT.jar:lib/*" org.example.seleniuminterview.SeleniumInterviewExamples
+```
+
+## Jenkins CI/CD
+
+The root `Jenkinsfile` builds this module and archives the runtime bundle. To enable push-triggered builds:
+
+1. Install the Pipeline, Pipeline Maven Integration, GitHub Branch Source, and SSH Agent plugins.
+2. In Jenkins tool configuration, add a Java 11 JDK named `Java11` and Maven named `Maven3`; the names must match the `Jenkinsfile`.
+3. Configure a Linux build agent with the label `linux`, then create a Multibranch Pipeline job, add this GitHub repository as its branch source, and keep the Jenkinsfile script path set to `Jenkinsfile`.
+4. Add a GitHub repository webhook pointing to `https://<jenkins-host>/github-webhook/`, with `application/json` content type and push events enabled. Jenkins must be reachable by GitHub.
+
+The pipeline runs `mvn -B -f Selenium/pom.xml clean verify` and archives `Selenium/target/distribution`. For deployment, configure `DEPLOY_HOST` (DNS name or IPv4), `DEPLOY_USER`, and `DEPLOY_DIR` (absolute Linux base path without `..`) in the Jenkins job/folder environment. Each commit is transferred to a subdirectory named for its Git revision. Add an SSH private-key credential with ID `selenium-vm-ssh`; do not commit the key or VM values. The Linux agent must trust the VM host key in its `known_hosts` file.
+
+The target VM needs Java 11 and Chrome, plus network access for Selenium Manager to obtain a compatible driver. If using Grid instead, configure the environment as described in the Selenium examples. A successful Maven build is required before transfer; SSH, copy, or remote browser-execution failures fail the Jenkins run.
+
 ## Interview questions
 
 The short snippets below omit imports for brevity; the complete example at the end includes them.
