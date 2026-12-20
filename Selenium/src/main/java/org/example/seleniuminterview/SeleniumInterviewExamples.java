@@ -41,6 +41,10 @@ public final class SeleniumInterviewExamples {
     }
 
     public static void main(String[] args) throws Exception {
+        runAllExamples();
+    }
+
+    public static void runAllExamples() throws Exception {
         HttpServer server = startDemoServer();
         Path uploadFile = Files.createTempFile("selenium-interview-upload-", ".txt");
         Files.write(uploadFile, "Selenium upload demo".getBytes(StandardCharsets.UTF_8));
